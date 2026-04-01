@@ -1,0 +1,412 @@
+/* 1. Reset e Definições Globais (A "Base da Infra") */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: #f4f5f7;
+    color: #172b4d;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Atualizações de Estilo (Moraes Ferro) --- */
+
+/* --- 1. A Base da Tela Dividida --- */
+.login-body {
+    margin: 0;
+    padding: 0;
+    height: 100vh; /* Ocupa 100% da altura da tela */
+    display: flex; /* Coloca as coisas lado a lado */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* --- 2. Metade Esquerda (Imagem) --- */
+.login-image {
+    flex: 1; /* Pega 50% do espaço disponível */
+    background-color: #1a3c61; /* Cor de fundo caso a imagem demore a carregar */
+    
+    /* COLOQUE O NOME DA SUA IMAGEM AQUI */
+    background-image: url('imagem-da-obra.PNG'); 
+    
+    background-size: cover; /* Faz a imagem preencher todo o espaço sem distorcer */
+    background-position: left;
+}
+
+/* --- 3. Metade Direita (Painel Branco) --- */
+.login-panel {
+    flex: 1; /* Pega os outros 50% do espaço */
+    background-color: #ffffff;
+    display: flex;
+    justify-content: center; /* Centraliza o form horizontalmente na metade direita */
+    align-items: center; /* Centraliza o form verticalmente na metade direita */
+}
+
+/* --- 4. O Formulário em Si --- */
+.login-container {
+    width: 100%;
+    max-width: 420px; /* Impede que os campos fiquem largos demais em monitores grandes */
+    padding: 40px;
+    text-align: center;
+    /* Removemos as sombras e bordas antigas, pois ele agora flutua no fundo branco */
+}
+
+.login-container h2 {
+    font-family: 'Verdana', sans-serif;
+    font-weight: 800;
+    color: #1a3c61;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 40px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px; /* Espaço entre os campos */
+}
+
+/* --- 5. Campos de Texto Minimalistas --- */
+.login-container input {
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid #e0e0e0;
+    border-radius: 0;
+    padding: 10px 5px;
+    font-size: 16px;
+    color: #333;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.login-container input:focus {
+    border-bottom: 2px solid #1a3c61; 
+}
+
+/* --- 6. Botão de Concreto Arredondado --- */
+.login-container button {
+    width: 100%;
+    padding: 15px;
+    background-color: #9c9c9c;
+    /* COLOQUE A TEXTURA DE CONCRETO AQUI */
+    background-image: url('concreto_textura.jp'); 
+    background-size: cover;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    text-transform: uppercase;
+    border-radius: 25px; /* Bordas bem arredondadas */
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    transition: transform 0.1s, box-shadow 0.1s;
+    margin-top: 15px;
+}
+
+.login-container button:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+/* 2. Estilo da Tela de Login  %%%%%%%%%%%%%%%%*/
+/*.login-container {
+    background: white;
+    max-width: 400px;
+    margin: 100px auto;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.login-container h2 {
+    margin-bottom: 20px;
+    color: #0052cc;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+}*/
+
+/* 3. Header e Navegação */
+header {
+    background-color: #0747a6;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+header button {
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-novo { background-color: #36b37e; color: white; margin-right: 10px; }
+.btn-novo:hover { background-color: #2b8f65; }
+
+.btn-sair { background-color: #ff5630; color: white; }
+.btn-sair:hover { background-color: #de350b; }
+
+/* 4. O Board (Quadro Kanban) */
+
+
+.board {
+    display: flex;
+    align-items: flex-start; /* O segredo para as colunas não descerem */
+    padding: 20px;
+    gap: 20px;
+    overflow-x: auto;
+    height: calc(100vh - 80px);
+}
+
+/* 5. Colunas */
+.column {
+    background-color: #ebedf0;
+    border-radius: 5px;
+    min-width: 300px;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.column h3 {
+    padding: 15px;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: #5e6c84;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* O segredo para os cards grudarem no teto da coluna */
+    padding: 0 10px 10px 10px;
+    overflow-y: auto;
+    flex-grow: 1;
+    height: 100%;
+}
+
+/* 6. Cards de Tarefa */
+.card {
+    background: white;
+    border-radius: 3px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 0 rgba(9,30,66,0.25);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.card:hover {
+    background-color: #f4f5f7;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.card h4 {
+    margin-bottom: 8px;
+    font-size: 15px;
+    color: #172b4d;
+}
+
+.card p {
+    font-size: 13px;
+    color: #5e6c84;
+    margin-bottom: 10px;
+}
+
+/* Botão de Excluir dentro do Card */
+.btn-excluir {
+    background: transparent;
+    color: #ff5630;
+    border: 1px solid #ff5630;
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-excluir:hover {
+    background-color: #ff5630;
+    color: white;
+}
+
+/* --- ALERTA DE VENCIMENTO --- */
+.card.urgente {
+    border-left: 5px solid #ff5630; /* Faixa vermelha lateral */
+    background-color: #ffebe6; /* Fundo avermelhado */
+}
+.data-vencimento {
+    font-size: 11px;
+    font-weight: bold;
+    color: #ff5630;
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* --- MODAIS (Janelas Flutuantes) --- */
+.modal {
+    display: none; /* Escondido por padrão */
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(9, 30, 66, 0.54); /* Fundo escuro transparente */
+    justify-content: center; align-items: center;
+    z-index: 1000;
+}
+.modal-content {
+    background: white; padding: 25px; border-radius: 8px; width: 400px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+.modal-content input { width: 100%; margin-bottom: 15px; padding: 10px; }
+.btn-fechar { background-color: #dfe1e6; color: #172b4d; margin-top: 10px; }
+.btn-fechar:hover { background-color: #c1c7d0; }
+.btn-azul { background-color: #0052cc; color: white; }
+
+/* --- ALERTA DE TIME OUT --- */
+.badge-timeout {
+    background-color: #d32f2f; /* Vermelho sangue */
+    color: white;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 4px rgba(211, 47, 47, 0.4);
+    animation: piscar 2s infinite; /* Um leve efeito de piscar para chamar atenção */
+}
+
+@keyframes piscar {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+}
+
+/* --- RODAPÉ DO CRIADOR --- */
+.criado-por {
+    font-size: 11px;
+    color: #7a869a;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #ebedf0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* --- MENU SANDUÍCHE --- */
+.menu-container {
+    position: relative;
+    display: inline-block;
+}
+
+.btn-hamburger {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0 10px;
+    transition: transform 0.2s;
+}
+
+.btn-hamburger:hover {
+    transform: scale(1.1);
+}
+
+.dropdown-content {
+    display: none; /* Escondido por padrão */
+    position: absolute;
+    background-color: #ffffff;
+    min-width: 220px;
+    box-shadow: 0px 8px 16px rgba(0,0,0,0.3);
+    z-index: 1001; /* Fica acima de tudo na tela */
+    border-radius: 6px;
+    top: 50px; /* Desce um pouco para ficar abaixo do cabeçalho */
+    left: 0;
+    overflow: hidden;
+}
+
+.dropdown-content button {
+    color: #172b4d;
+    padding: 15px 20px;
+    text-decoration: none;
+    display: block;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.dropdown-content button:hover {
+    background-color: #f4f5f7;
+}
+
+.show-menu {
+    display: block; /* Classe que o JS vai usar para exibir o menu */
+}
+
+/* --- BOTÃO FLUTUANTE (FAB) --- */
+.btn-fab {
+    position: fixed; /* Prega na tela, ignora a rolagem */
+    bottom: 40px;
+    left: 40px; /* Canto inferior esquerdo */
+    background-color: #0052cc; /* Azul corporativo */
+    color: white;
+    border: none;
+    border-radius: 50%; /* Faz virar um círculo perfeito */
+    width: 65px;
+    height: 65px;
+    font-size: 36px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s, background-color 0.2s;
+    z-index: 1000;
+}
+
+.btn-fab:hover {
+    background-color: #003d99;
+    transform: scale(1.1); /* Dá um pulinho quando passa o mouse */
+}
+
+/* --- EFEITO PLANNER NO CARD --- */
+.card {
+    cursor: pointer; /* Muda a setinha para a mãozinha de clique */
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card:hover {
+    box-shadow: 0 4px 8px rgba(9, 30, 66, 0.25); /* Sombra mais forte */
+    transform: translateY(-2px); /* O card "levanta" levemente */
+}
+
+/* O botão de excluir precisa ficar acima do clique do card */
+.btn-excluir {
+    position: relative;
+    z-index: 2; 
+}

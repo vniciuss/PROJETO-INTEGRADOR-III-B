@@ -1,0 +1,8 @@
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\GerenciadorObrasApi.csproj.AssemblyReference.cache
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\rpswa.dswa.cache.json
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\GerenciadorObrasApi.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\GerenciadorObrasApi.AssemblyInfoInputs.cache
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\GerenciadorObrasApi.AssemblyInfo.cs
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\GerenciadorObrasApi.csproj.CoreCompileInputs.cache
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\GerenciadorObrasApi.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\vnici\GerenciadorObrasApi\Backend\GerenciadorObrasApi\obj\Debug\net6.0\GerenciadorObrasApi.MvcApplicationPartsAssemblyInfo.cache

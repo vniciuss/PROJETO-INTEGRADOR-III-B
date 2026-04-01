@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário de Prazos - Obra Alpha</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+    
+    <style>
+        /* Estilos específicos para o contentor do calendário */
+        .calendario-container {
+            background-color: white;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 1000px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Cronograma de Entregas - Edifício Alpha</h1>
+        <nav>
+            <a href="kanban.html" style="color: white; font-weight: bold; margin-right: 20px; text-decoration: none;">🔙 Voltar ao Kanban</a>
+            <button onclick="logout()">Sair</button>
+        </nav>
+    </header>
+
+    <main class="calendario-container">
+        <div id='calendar'></div>
+    </main>
+
+    <script src="js/calendario.js"></script>
+</body>
+</html>

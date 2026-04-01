@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Quadro Kanban</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <header>
+        <div class="menu-container">
+            <button class="btn-hamburger" onclick="toggleMenu()">☰</button>
+            <div id="dropdown-menu" class="dropdown-content">
+                <button onclick="abrirModalUsuarios()">👥 Gerenciar Usuários</button>
+            </div>
+        </div>
+        
+        <h2 style="margin: 0; flex-grow: 1; text-align: center; font-size: 18px; letter-spacing: 1px;">MORAES FERRO</h2>
+        
+        <button class="btn-sair" onclick="sair()">Sair</button>
+    </header>
+
+    <div class="board">
+        <div id="col-afazer" class="column">
+            <h3>A Fazer</h3>
+            <div class="task-list" ondrop="soltar(event, 'A Fazer')" ondragover="permitirSoltar(event)"></div>
+        </div>
+        <div id="col-andamento" class="column">
+            <h3>Em Andamento</h3>
+            <div class="task-list" ondrop="soltar(event, 'Em Andamento')" ondragover="permitirSoltar(event)"></div>
+        </div>
+        <div id="col-concluido" class="column">
+            <h3>Concluído</h3>
+            <div class="task-list" ondrop="soltar(event, 'Concluido')" ondragover="permitirSoltar(event)"></div>
+        </div>
+    </div>
+
+    <button class="btn-fab" onclick="abrirModalTarefa()">+</button>
+    <script src="kanban.js"></script>
+
+    <div id="modalTarefa" class="modal">
+        <div class="modal-content">
+            <h3>Criar Nova Tarefa</h3><br>
+            <input type="text" id="nova-titulo" placeholder="Título da Tarefa">
+            <input type="text" id="nova-descricao" placeholder="Descrição (opcional)">
+            <label>Data de Vencimento:</label>
+            <input type="datetime-local" id="nova-data">
+            
+            <button class="btn-novo" onclick="salvarNovaTarefa()">Salvar</button>
+            <button class="btn-fechar" onclick="fecharModais()">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalDetalhes" class="modal">
+        <div class="modal-content" style="width: 500px; min-height: 400px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                <h2 id="detalhe-titulo" style="margin: 0; color: #172b4d;">Título da Tarefa</h2>
+                <button class="btn-fechar" style="margin: 0;" onclick="fecharModais()">X</button>
+            </div>
+            
+            <div style="background: #f4f5f7; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+                <h4 style="margin-top: 0; color: #5e6c84;">Descrição</h4>
+                <p id="detalhe-descricao" style="color: #172b4d; white-space: pre-wrap;">Nenhuma descrição fornecida.</p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5e6c84;">
+                <p id="detalhe-vencimento">⏰ Vencimento: --</p>
+                <p id="detalhe-criador">👤 Criado por: --</p>
+            </div>
+            
+            <p id="detalhe-status" style="font-weight: bold; margin-top: 20px; text-transform: uppercase; color: #0052cc;">Status: --</p>
+        </div>
+    </div>
+
+    <div id="modalUsuarios" class="modal">
+        <div class="modal-content">
+            <h3>Usuários com Acesso</h3><br>
+            <div id="lista-usuarios" style="margin-bottom: 15px; max-height: 150px; overflow-y: auto;"></div>
+            
+            <div id="area-adicionar-usuario">
+                <h4>Adicionar Novo:</h4>
+                <input type="email" id="novo-email" placeholder="E-mail do funcionário">
+                <input type="password" id="nova-senha" placeholder="Senha de acesso">
+                
+                <button class="btn-azul" onclick="salvarNovoUsuario()">Dar Acesso</button>
+            </div>
+            
+            <button class="btn-fechar" style="margin-top: 15px;" onclick="fecharModais()">Fechar</button>
+        </div>
+    </div>
+
+</body>
+</html>
