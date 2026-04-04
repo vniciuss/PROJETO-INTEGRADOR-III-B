@@ -7,17 +7,20 @@
 </head>
 <body>
     
-    <header>
-        <div class="menu-container">
+   <header style="display: flex; align-items: center;">
+        
+        <div class="dropdown" style="position: relative;">
             <button class="btn-hamburger" onclick="toggleMenu()">☰</button>
             <div id="dropdown-menu" class="dropdown-content">
                 <button onclick="abrirModalUsuarios()">👥 Gerenciar Usuários</button>
+                <button onclick="abrirLixeira()">🗑️ Lixeira</button>
             </div>
         </div>
         
-        <h2 style="margin: 0; flex-grow: 1; text-align: center; font-size: 18px; letter-spacing: 1px;">MORAES FERRO</h2>
+        <h2 style="margin: 0; flex-grow: 1; text-align: center; font-size: 18px; letter-spacing: 1px; color: #172b4d;">MORAES FERRO</h2>
         
         <button class="btn-sair" onclick="sair()">Sair</button>
+        
     </header>
 
     <div class="board">
@@ -36,7 +39,15 @@
     </div>
 
     <button class="btn-fab" onclick="abrirModalTarefa()">+</button>
-    <script src="kanban.js"></script>
+
+    <div class="acessibilidade-container">
+        <button class="btn-acessibilidade" onclick="toggleAcessibilidade()" title="Acessibilidade">♿</button>
+        <div id="menu-acessibilidade" class="acessibilidade-content">
+            <button onclick="toggleFonte()">A± Tamanho da Fonte</button>
+            <button onclick="toggleContraste()">🌗 Alto Contraste</button>
+            <button onclick="toggleDestaque()">🖱️ Destacar Interações</button>
+        </div>
+    </div>
 
     <div id="modalTarefa" class="modal">
         <div class="modal-content">
@@ -79,8 +90,10 @@
             
             <div id="area-adicionar-usuario">
                 <h4>Adicionar Novo:</h4>
+                <input type="text" id="novo-nome" placeholder="Nome completo">
                 <input type="email" id="novo-email" placeholder="E-mail do funcionário">
                 <input type="password" id="nova-senha" placeholder="Senha de acesso">
+                <input type="text" id="novo-cargo" placeholder="Cargo (Ex: Engenheiro Civil)">
                 
                 <button class="btn-azul" onclick="salvarNovoUsuario()">Dar Acesso</button>
             </div>
@@ -89,5 +102,17 @@
         </div>
     </div>
 
+    <div id="modalLixeira" class="modal">
+        <div class="modal-content" style="width: 500px;">
+            <h3>🗑️ Lixeira</h3>
+            <p style="font-size: 13px; color: #5e6c84;">As tarefas excluídas ficam retidas aqui. Você pode restaurá-las ou apagá-las permanentemente do banco de dados.</p>
+            
+            <div id="lista-lixeira" style="margin-top: 15px; max-height: 300px; overflow-y: auto;"></div>
+            
+            <button class="btn-fechar" style="margin-top: 20px;" onclick="fecharModais()">Fechar</button>
+        </div>
+    </div>
+
+    <script src="kanban.js"></script>
 </body>
 </html>

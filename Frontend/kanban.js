@@ -15,7 +15,7 @@ const colunasMap = {
 let tarefasAtuais = []; // Guarda as tarefas na memória para o Modal estilo Planner ler sem ir no banco de novo
 
 // ==========================================
-// VICTOR - revisar 
+// CARREGAMENTO DE TAREFAS
 // ==========================================
 async function carregarTarefas() {
     const token = localStorage.getItem('token');
@@ -46,8 +46,10 @@ async function carregarTarefas() {
         console.error("Erro de rede ao buscar tarefas:", error);
     }
 }
-// FUNÇÕES ESTILO MS PLANNER (DETALHES)
 
+// ==========================================
+// FUNÇÕES ESTILO MS PLANNER (DETALHES)
+// ==========================================
 function abrirDetalhes(idTarefa) {
     // Procura a tarefa completa na memória global usando o ID clicado
     const tarefa = tarefasAtuais.find(t => t.id === idTarefa);
@@ -78,14 +80,15 @@ function renderizar(tarefas) {
     const agora = new Date();
 
     tarefas.forEach(t => {
+        // Bloqueio essencial: Oculta as tarefas da lixeira do quadro principal
+        if (t.status === 'Lixeira') return;
+        
         const idColuna = colunasMap[t.status] || 'col-afazer'; 
         const coluna = document.getElementById(idColuna).querySelector('.task-list');
         
-        // Regra de Negócio: Calcular as 48 horas
-     
         let classeUrgente = '';
         let htmlData = '';
-        let htmlTimeout = ''; // Nossa nova variável para o selo
+        let htmlTimeout = ''; // Nossa variável para o selo
 
         if (t.dataVencimento) {
             const vencimento = new Date(t.dataVencimento);
@@ -122,7 +125,9 @@ function renderizar(tarefas) {
     });
 }
 
-// --- CONTROLE DE MODAIS ---
+// ==========================================
+// CONTROLE DE MODAIS E TAREFAS
+// ==========================================
 function abrirModalTarefa() { document.getElementById('modalTarefa').style.display = 'flex'; }
 function fecharModais() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
 
@@ -155,7 +160,14 @@ async function salvarNovaTarefa() {
     carregarTarefas();
 }
 
-// --- GESTÃO DE USUÁRIOS E ACESSOS ---
+function sair() {
+    localStorage.removeItem('token');
+    window.location.href = 'login.html';
+}
+
+// ==========================================
+// GESTÃO DE USUÁRIOS E ACESSOS (RBAC)
+// ==========================================
 async function abrirModalUsuarios() {
     document.getElementById('modalUsuarios').style.display = 'flex';
     
@@ -237,54 +249,28 @@ async function salvarNovoUsuario() {
     }
 }
 
-async function excluirTarefa(id) {
-    if (!confirm("Tem certeza que deseja apagar esta tarefa?")) return;
-    
-    const token = localStorage.getItem('token');
-    await fetch(`${API_URL}/${id}`, { 
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-    });
-    carregarTarefas(); // Atualiza a tela
-}
-
-function sair() {
-    localStorage.removeItem('token');
-    window.location.href = 'login.html';
-}
-
-// Inicia o processo assim que o arquivo é lido pelo navegador
-carregarTarefas();
-
 // ==========================================
-// FUNÇÕES DE DRAG AND DROP (ARRASTAR E SOLTAR)
+// DRAG AND DROP (ARRASTAR E SOLTAR)
 // ==========================================
-
 function arrastar(ev, idTarefa) {
-    // Quando o usuário clica e segura, guardamos o ID da tarefa na memória do mouse
     ev.dataTransfer.setData("taskId", idTarefa);
 }
 
 function permitirSoltar(ev) {
-    // O navegador bloqueia soltar elementos por padrão. Precisamos desligar essa trava.
     ev.preventDefault();
 }
 
 async function soltar(ev, novoStatus) {
     ev.preventDefault();
     
-    // 1. Resgata o ID da tarefa que estava na memória do mouse
     const idTarefa = ev.dataTransfer.getData("taskId");
     const cardElement = document.getElementById(`card-${idTarefa}`);
     
-    // 2. Movimentação Visual (Front-end)
-    // Identifica qual coluna recebeu o card e joga ele lá dentro instantaneamente
     const dropZone = ev.target.closest('.task-list');
     if (dropZone && cardElement) {
         dropZone.appendChild(cardElement);
     }
 
-    // 3. Persistência de Dados (Back-end)
     const token = localStorage.getItem('token');
     try {
         await fetch(`${API_URL}/${idTarefa}/status`, {
@@ -293,38 +279,161 @@ async function soltar(ev, novoStatus) {
                 'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ NovoStatus: novoStatus }) // Bate com a DTO do C#
+            body: JSON.stringify({ NovoStatus: novoStatus }) 
         });
         console.log(`Tarefa ${idTarefa} movida para ${novoStatus} com sucesso no banco!`);
     } catch (error) {
         console.error("Falha ao salvar o novo status:", error);
         alert("Erro de rede: O card foi movido na tela, mas não foi salvo no banco.");
-        carregarTarefas(); // Recarrega a tela para forçar o status real do banco
+        carregarTarefas(); 
     }
 }
 
-// --- CONTROLE DO MENU SANDUÍCHE ---
+// ==========================================
+// MÓDULO: LIXEIRA (SOFT DELETE)
+// ==========================================
 function toggleMenu() {
     document.getElementById("dropdown-menu").classList.toggle("show-menu");
 }
 
-// Fecha o menu se o usuário clicar em qualquer outro lugar da tela
+// O NOVO Excluir (Soft Delete) - Agora usando a rota de Status!
+async function excluirTarefa(id) {
+    if (!confirm("Mover esta tarefa para a lixeira?")) return;
+    
+    const token = localStorage.getItem('token');
+    
+    try {
+        // Aproveitamos a mesma rota e DTO do Drag and Drop
+        const response = await fetch(`${API_URL}/${id}/status`, { 
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ NovoStatus: 'Lixeira' }) 
+        });
+
+        if (response.ok) {
+            carregarTarefas(); // Atualiza a tela ocultando o card
+        } else {
+            alert("A API recusou mover para a lixeira. Status HTTP: " + response.status);
+        }
+    } catch (error) {
+        alert("Falha de rede ao tentar excluir.");
+    }
+}
+
+function abrirLixeira() {
+    document.getElementById('modalLixeira').style.display = 'flex';
+    document.getElementById('dropdown-menu').classList.remove('show-menu'); 
+    
+    const lista = document.getElementById('lista-lixeira');
+    lista.innerHTML = ''; 
+
+    const lixo = tarefasAtuais.filter(t => t.status === 'Lixeira');
+
+    if (lixo.length === 0) {
+        lista.innerHTML = '<p style="text-align:center; color: #7a869a;">A lixeira está vazia.</p>';
+        return;
+    }
+
+    lixo.forEach(t => {
+        lista.innerHTML += `
+            <div style="background: #f4f5f7; border: 1px solid #dfe1e6; padding: 10px; margin-bottom: 8px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="max-width: 60%;">
+                    <strong style="color: #172b4d;">${t.titulo}</strong>
+                    <div style="font-size: 11px; color: #5e6c84;">Criado por: ${t.criadoPor || 'Sistema'}</div>
+                </div>
+                <div>
+                    <button onclick="restaurarTarefa(${t.id})" style="background: #0052cc; color: white; border: none; padding: 6px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; margin-right: 5px;">Restaurar</button>
+                    <button onclick="excluirDefinitivo(${t.id})" style="background: #d32f2f; color: white; border: none; padding: 6px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;">Apagar</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+async function restaurarTarefa(id) {
+    const token = localStorage.getItem('token');
+    
+    // Aproveitamos a mesma rota para devolver para a coluna A Fazer
+    await fetch(`${API_URL}/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ NovoStatus: 'A Fazer' })
+    });
+    
+    carregarTarefas(); 
+    setTimeout(abrirLixeira, 300); 
+}
+
+async function excluirDefinitivo(id) {
+    if (!confirm("ATENÇÃO: Apagar para sempre? Isso não poderá ser desfeito no banco de dados.")) return;
+    
+    const token = localStorage.getItem('token');
+    await fetch(`${API_URL}/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    
+    carregarTarefas(); 
+    setTimeout(abrirLixeira, 300); 
+}
+
+// ==========================================
+// MÓDULO: ACESSIBILIDADE WCAG
+// ==========================================
+
+function toggleAcessibilidade() {
+    document.getElementById("menu-acessibilidade").classList.toggle("show-acessibilidade");
+}
+
+function toggleFonte() {
+    document.body.classList.toggle('fonte-grande');
+    salvarPreferencia('acess_fonte', document.body.classList.contains('fonte-grande'));
+}
+
+function toggleContraste() {
+    document.body.classList.toggle('alto-contraste');
+    salvarPreferencia('acess_contraste', document.body.classList.contains('alto-contraste'));
+}
+
+function toggleDestaque() {
+    document.body.classList.toggle('destacar-cliques');
+    salvarPreferencia('acess_destaque', document.body.classList.contains('destacar-cliques'));
+}
+
+// Grava no disco do navegador
+function salvarPreferencia(config, valor) {
+    localStorage.setItem(config, valor);
+}
+
+// Lê do disco do navegador quando a página abre
+function carregarPreferencias() {
+    if (localStorage.getItem('acess_fonte') === 'true') document.body.classList.add('fonte-grande');
+    if (localStorage.getItem('acess_contraste') === 'true') document.body.classList.add('alto-contraste');
+    if (localStorage.getItem('acess_destaque') === 'true') document.body.classList.add('destacar-cliques');
+}
+
+// Executa o carregamento imediatamente
+carregarPreferencias();
+
+// ==========================================
+// EVENTOS GLOBAIS DE CLIQUE (FECHAR MENUS)
+// ==========================================
 window.onclick = function(event) {
+    // Fecha menu sanduíche
     if (!event.target.matches('.btn-hamburger')) {
-        const dropdowns = document.getElementsByClassName("dropdown-content");
-        for (let i = 0; i < dropdowns.length; i++) {
-            const openDropdown = dropdowns[i];
-            if (openDropdown.classList.contains('show-menu')) {
-                openDropdown.classList.remove('show-menu');
-            }
+        const menuSanduiche = document.getElementById("dropdown-menu");
+        if (menuSanduiche && menuSanduiche.classList.contains('show-menu')) {
+            menuSanduiche.classList.remove('show-menu');
+        }
+    }
+    // Fecha menu de acessibilidade
+    if (!event.target.closest('.acessibilidade-container')) {
+        const menuAcessibilidade = document.getElementById("menu-acessibilidade");
+        if (menuAcessibilidade && menuAcessibilidade.classList.contains('show-acessibilidade')) {
+            menuAcessibilidade.classList.remove('show-acessibilidade');
         }
     }
 }
 
-// Garante que o menu feche após clicar no botão "Gerenciar Usuários"
-const btnGerenciar = document.querySelector('.dropdown-content button');
-if(btnGerenciar) {
-    btnGerenciar.addEventListener('click', () => {
-        document.getElementById("dropdown-menu").classList.remove('show-menu');
-    });
-}
+// Inicia o processo de buscar dados na API assim que o arquivo é lido pelo navegador
+carregarTarefas();
